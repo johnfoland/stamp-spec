@@ -1,0 +1,11 @@
+{
+  "config": {
+    // Prose is wrapped by hand; code blocks and tables may run longer.
+    "MD013": false,
+    // The README opens with the logo, which carries the name, not a heading.
+    "MD033": { "allowed_elements": ["picture", "source", "img"] },
+    "MD041": false
+  },
+  // release-please writes CHANGELOG.md in its own format.
+  "ignores": ["node_modules/**", "CHANGELOG.md"]
+}

@@ -1,0 +1,6 @@
+{
+  "ignorePatterns": [
+    { "pattern": "^https://github\\.com/johnfoland/stamp-spec" }
+  ],
+  "retryOn429": true
+}

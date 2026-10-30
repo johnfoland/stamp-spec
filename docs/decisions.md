@@ -1,0 +1,76 @@
+# Decisions
+
+Settled questions, so they aren't reopened by accident. Each entry says what
+was decided and why, and is cited from the docs as `(DEC-n)`.
+
+- Add new entries at the end, numbered one past the greatest existing ID,
+  with the month they were settled.
+- To change one, discuss it first, then edit the entry in place (don't delete
+  it): say what replaced it, when, and why, and update every doc that cites
+  it. Never give a changed decision a new ID.
+
+## DEC-1: The name "Stamp" (2026-10)
+
+The convention is called Stamp, after the file it puts in a repository, and
+the repository `stamp-spec`. "Stamps" and descriptive names ("agent
+migrations") were ruled out: the singular is what the file is already called,
+and the `-spec` suffix keeps the repository apart from the many projects
+named "stamp".
+
+## DEC-2: MIT for the spec and any reference code (2026-10)
+
+One license covers the spec's text and a future reference reader. CC BY 4.0,
+the usual license for prose specifications, was ruled out because it would
+need a second license once code joins the repository; MIT already lets anyone
+copy and adapt the text.
+
+## DEC-3: `level`, not `version` (2026-10)
+
+A stamp records a `level`: the highest migration number reviewed. `version`,
+which repo-setup's stamps used first, was ruled out because these numbers are
+not release versions, and a system often releases without adding a
+migration.
+
+*Where:* SPEC.md §2, §3.2.
+
+## DEC-4: A system's own keys go in a table named after it (2026-10)
+
+The spec owns every top-level key and the `[declined]` table; a system keeps
+its own data under `[<system>]` (`[repo-setup]`, `[repo-setup.declined]`).
+Top-level system keys with a reserved list were ruled out: settling this
+before 1.0 is the cheapest moment, and with separate homes neither the spec
+nor a system can collide with the other as both change.
+
+*Where:* SPEC.md §3.2, §3.3.
+
+## DEC-5: Bare system names, with `source` to detect clashes (2026-10)
+
+Stamps are `.agents/<system>.toml` with a bare name, and both the stamp and
+the migrations file carry the system's `source` URL. An applying skill that
+meets a same-named stamp with another source stops; a reader matches stamps
+to installed systems by source. Publisher-qualified file names were ruled out
+as long and fragile (a fork or a change of owner renames every stamp), and
+bare names alone as letting a clash go unnoticed.
+
+*Where:* SPEC.md §3.4, §4.2.
+
+## DEC-6: One system per change (2026-10)
+
+An applying skill updates only its own system's stamp and lands its own
+change. A migration that needs another system's says so in **Requires**
+(`relay v2`), checked against that system's stamp; a tool that updates every
+system runs them one after another. Batching several systems into one change
+was ruled out: it is harder to review, and one bad migration would block the
+others.
+
+*Where:* SPEC.md §4.3, §5.
+
+## DEC-7: Detect is prose only (2026-10)
+
+**Detect** is written for an agent; migrations carry no detection scripts.
+Readers decide whether a repository is behind from levels alone, and Detect
+is read only during an update, where an agent is present. Optional or
+required scripts were ruled out: they would have dashboards run a system's
+code inside repositories, and many changes are hard to check mechanically.
+
+*Where:* SPEC.md §4.3, §6.
