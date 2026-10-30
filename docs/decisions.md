@@ -24,12 +24,15 @@ the usual license for prose specifications, was ruled out because it would
 need a second license once code joins the repository; MIT already lets anyone
 copy and adapt the text.
 
-## DEC-3: `level`, not `version` (2026-10)
+## DEC-3: `level`, not `version`, and bare migration numbers (2026-10)
 
 A stamp records a `level`: the highest migration number reviewed. `version`,
 which repo-setup's stamps used first, was ruled out because these numbers are
 not release versions, and a system often releases without adding a
-migration.
+migration. For the same reason migrations are named by bare number (`## 3:`
+headings, `deferred = [2]`, `3 = "…"` in `[declined]`, "migration 3" in
+prose), not repo-setup's `v3`: the `v` read as a version beside the system's
+own release numbers.
 
 *Where:* SPEC.md §2, §3.2.
 
@@ -58,7 +61,7 @@ bare names alone as letting a clash go unnoticed.
 
 An applying skill updates only its own system's stamp and lands its own
 change. A migration that needs another system's says so in **Requires**
-(`relay v2`), checked against that system's stamp; a tool that updates every
+(`relay 2`), checked against that system's stamp; a tool that updates every
 system runs them one after another. Batching several systems into one change
 was ruled out: it is harder to review, and one bad migration would block the
 others.
