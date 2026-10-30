@@ -32,7 +32,9 @@ not release versions, and a system often releases without adding a
 migration. For the same reason migrations are named by bare number (`## 3:`
 headings, `deferred = [2]`, `3 = "…"` in `[declined]`, "migration 3" in
 prose), not repo-setup's `v3`: the `v` read as a version beside the system's
-own release numbers.
+own release numbers. TOML reads `[declined]` keys as text, so they are written in
+plain decimal and readers compare them as integers; a typed table per
+declined migration was ruled out as three lines where one does.
 
 *Where:* SPEC.md §2, §3.2.
 

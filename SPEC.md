@@ -99,8 +99,11 @@ Every top-level key, and the `[declined]` table, belongs to this spec:
   Applying skills offer them on every run until they are applied or
   declined.
 - `[declined]` (table, optional): declined migrations, keyed by number (a
-  bare TOML key such as `3`), each with the owner's reason, or `""`. They are not offered again unless the
-  owner names one.
+  bare TOML key such as `3`), each with the owner's reason, or `""`. They
+  are not offered again unless the owner names one. TOML reads every key as
+  text, so a key is the migration number written in plain decimal (`3`,
+  never `03` or `+3`), and readers MUST convert keys to integers before
+  comparing them with `level`, `deferred`, or a migration's number.
 
 The stamp SHOULD open with a comment naming the system and saying that
 `deferred` and `declined` may be edited by hand.
