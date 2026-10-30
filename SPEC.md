@@ -38,6 +38,8 @@ migrations files to show which repositories are behind.
 - **Migration:** one change to what a system puts in a repository that
   repositories set up earlier may want. Migrations are numbered from 1, in
   the order they were written, with no gaps; a number is never reused.
+  Migrations are named by their bare number ("migration 3"), never with a
+  `v`, so they are not mistaken for release versions.
 - **Level:** a migration number. A system's **current level** is its highest
   migration number. A repository's level is the highest number it has been
   reviewed against.
@@ -70,10 +72,10 @@ key; readers MUST ignore other files there.
 stamp = 1
 source = "https://github.com/johnfoland/repo-setup"
 level = 4
-deferred = ["v2"]
+deferred = [2]
 
 [declined]
-v3 = "CI here runs on every path on purpose"
+3 = "CI here runs on every path on purpose"
 
 [repo-setup]
 pieces = ["check", "ci", "roadmap"]
@@ -92,13 +94,16 @@ Every top-level key, and the `[declined]` table, belongs to this spec:
   is in the repository, deferred, or declined. `0` means none has been
   reviewed. It is called a level, not a version, to keep it apart from the
   system's release versions (§2).
-- `deferred` (array of strings, optional, default empty): migrations, as
-  `"v<N>"`, at or below `level` that the owner chose to be asked about again.
+- `deferred` (array of integers, optional, default empty): migrations at or
+  below `level` that the owner chose to be asked about again.
   Applying skills offer them on every run until they are applied or
   declined.
-- `[declined]` (table, optional): declined migrations, keyed `v<N>`, each
-  with the owner's reason, or `""`. They are not offered again unless the
-  owner names one.
+- `[declined]` (table, optional): declined migrations, keyed by number (a
+  bare TOML key such as `3`), each with the owner's reason, or `""`. They
+  are not offered again unless the owner names one. TOML reads every key as
+  text, so a key is the migration number written in plain decimal (`3`,
+  never `03` or `+3`), and readers MUST convert keys to integers before
+  comparing them with `level`, `deferred`, or a migration's number.
 
 The stamp SHOULD open with a comment naming the system and saying that
 `deferred` and `declined` may be edited by hand.
@@ -164,14 +169,14 @@ separately, so it cannot drift.
 
 ### 4.3 Entries
 
-Each migration is a level-2 heading `## v<N>: <title>`, newest first,
+Each migration is a level-2 heading `## <N>: <title>`, newest first,
 followed by a list of fields:
 
 ```markdown
-## v3: CI's skip filter lists every path the checks don't read
+## 3: CI's skip filter lists every path the checks don't read
 
 - **Area:** ci
-- **Requires:** v2
+- **Requires:** 2
 - **Detect:** the `changes` job matches files against a `SKIP` pattern that
   lists the repo's unread paths, not a hard-coded `^docs/`.
 - **Apply:** move the pattern into a `SKIP` env on the `filter` step, …
@@ -189,8 +194,8 @@ followed by a list of fields:
   to. A repository without that area skips the migration. The system defines
   its areas; an entry without one applies to every repository.
 - **Requires** (optional): migrations that **Apply** assumes are already in
-  place: `v<N>` for this system's, `<system> v<N>` for another system's
-  (`relay v2`).
+  place: `<N>` for this system's, `<system> <N>` for another system's
+  (`relay 2`).
 - **Supersedes** (optional): earlier migrations of this system that this one
   replaces outright. A repository that lacks them takes only this one, so its
   **Apply** covers repositories with and without them.
@@ -201,7 +206,7 @@ followed by a list of fields:
   migration's **Detect** on every run, whatever the stamp's level.
 - **Since** (optional): the system release that introduced it, for humans.
 
-A system that predates this spec MAY make `v1` a baseline: "everything the
+A system that predates this spec MAY make migration 1 a baseline: "everything the
 skill set up before migrations existed; nothing to apply." Unstamped
 repositories then start their review at the migrations that follow.
 
@@ -238,7 +243,7 @@ An applying skill updates its own system only, in this order.
    another, each landing its own change.
 
 **One named migration.** When the owner asks for a single migration ("apply
-v3"), apply just that one, remove it from `deferred` and `[declined]`, and
+migration 3"), apply just that one, remove it from `deferred` and `[declined]`, and
 leave `level` where it is: the migrations between have not been reviewed.
 
 ## 6. Reading stamps
@@ -293,7 +298,8 @@ SHOULD show the stamp's `level` and say it cannot interpret the rest.
 
 ## Appendix B. Settled in 0.1, and why
 
-- **`level`, not `version`:** so the number is not mistaken for a release.
+- **`level`, not `version`, and bare migration numbers:** so neither is
+  mistaken for a release version.
 - **A system's own keys in a table of its name:** the spec owns the top
   level, so neither side can collide with the other as both change.
 - **Bare names, with `source` to detect clashes:** short, readable file
